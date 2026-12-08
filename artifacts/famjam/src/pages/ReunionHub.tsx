@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useGetReunionByCode, getGetReunionByCodeQueryKey, useGetReunionSummary, getGetReunionSummaryQueryKey, useCreateSponsorshipContribution, useGetMyContributions, getGetMyContributionsQueryKey, getGetSponsorshipFundQueryKey, useListMyRegistrations, getListMyRegistrationsQueryKey } from "@workspace/api-client-react";
 import { format } from "date-fns";
-import { CalendarDays, ClipboardList, DollarSign, MapPin, Users, Edit3, ArrowRight, Home, Heart, Vote, History, ChevronDown, GraduationCap } from "lucide-react";
+import { CalendarDays, ClipboardList, DollarSign, MapPin, Users, Edit3, ArrowRight, Home, Heart, Vote, History, ChevronDown, GraduationCap, Wallet } from "lucide-react";
 import { Skeleton } from "../components/ui/skeleton";
 import { Button } from "../components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "../components/ui/dialog";
@@ -583,18 +583,27 @@ export function ReunionHub({ params }: { params: { code: string } }) {
                         <>
                           {reunion.paymentRecipient?.status === "approved" ? (
                             <>
-                              {reunion.paymentRecipient.paymentHandle && (
-                                <div>
-                                  <span className="text-muted-foreground text-sm block mb-1">Send payments to</span>
-                                  <div className="font-mono bg-background border px-3 py-2 rounded-lg font-bold break-all">
-                                    {reunion.paymentRecipient.paymentHandle}
+                              {(reunion.paymentRecipient.paymentHandle || reunion.paymentRecipient.paymentUrl) && (
+                                <div className="rounded-2xl border bg-background p-4 space-y-3" data-testid="cashapp-recipient-card">
+                                  <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-muted-foreground">
+                                    <Wallet className="w-3.5 h-3.5" /> {reunion.paymentRecipient.cashAppTag ? "Send with Cash App" : "Send payment"}
                                   </div>
+                                  {reunion.paymentRecipient.paymentHandle && (
+                                    <div>
+                                      <span className="text-muted-foreground text-sm block mb-1">
+                                        {reunion.paymentRecipient.cashAppTag ? "Cash App $Cashtag" : "Send payments to"}
+                                      </span>
+                                      <div className="font-mono bg-muted/60 border px-3 py-2 rounded-lg font-bold break-all">
+                                        {reunion.paymentRecipient.paymentHandle}
+                                      </div>
+                                    </div>
+                                  )}
+                                  {reunion.paymentRecipient.paymentUrl && (
+                                    <a href={reunion.paymentRecipient.paymentUrl} target="_blank" rel="noopener noreferrer" className="text-primary font-bold text-sm hover:underline flex items-center">
+                                      {reunion.paymentRecipient.cashAppTag ? "Open Cash App" : "Pay Online"} <ArrowRight className="ml-1 w-3 h-3" />
+                                    </a>
+                                  )}
                                 </div>
-                              )}
-                              {reunion.paymentRecipient.paymentUrl && (
-                                <a href={reunion.paymentRecipient.paymentUrl} target="_blank" rel="noopener noreferrer" className="text-primary font-bold text-sm hover:underline flex items-center">
-                                  Pay Online <ArrowRight className="ml-1 w-3 h-3" />
-                                </a>
                               )}
                               {reunion.paymentRecipient.zelleRecipientName && reunion.paymentRecipient.zelleContact && (
                                 <ZelleRecipientCard
