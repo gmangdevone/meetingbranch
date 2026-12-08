@@ -168,9 +168,13 @@ describe("Zelle recipient", () => {
     "rejects invalid contact %j",
     (input) => expect(normalizeZelleContact(input)).toBeNull(),
   );
-  it("requires name and contact together", () => {
+  it("requires a contact; the recipient name is optional", () => {
     expect(validateRecipientInput({ zelleRecipientName: "Rhonda Goudy" }).ok).toBe(false);
-    expect(validateRecipientInput({ zelleContact: "rhonda@example.org" }).ok).toBe(false);
+    expect(validateRecipientInput({ zelleContact: "rhonda@example.org" })).toEqual({
+      ok: true,
+      values: { cashAppTag: null, paymentHandle: null, paymentUrl: null, zelleRecipientName: null, zelleContact: "rhonda@example.org", paymentInstructions: null },
+    });
+    expect(validateRecipientInput({ zelleContact: "555" }).ok).toBe(false);
     expect(validateRecipientInput({ zelleRecipientName: "Rhonda Goudy", zelleContact: "555" }).ok).toBe(false);
     expect(validateRecipientInput({ zelleRecipientName: "https://x.example", zelleContact: "rhonda@example.org" }).ok).toBe(false);
     expect(validateRecipientInput({ zelleRecipientName: "<b>R</b>", zelleContact: "rhonda@example.org" }).ok).toBe(false);

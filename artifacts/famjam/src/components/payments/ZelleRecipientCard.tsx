@@ -12,7 +12,7 @@ export function ZelleRecipientCard({
   amount,
   compact = false,
 }: {
-  name: string;
+  name?: string | null;
   contact: string;
   amount?: number | null;
   compact?: boolean;
@@ -37,10 +37,12 @@ export function ZelleRecipientCard({
       <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-muted-foreground">
         <Landmark className="w-3.5 h-3.5" /> Send with Zelle
       </div>
-      <div>
-        <span className="text-muted-foreground text-sm block">Recipient name</span>
-        <span className="font-bold text-lg leading-tight break-words">{name}</span>
-      </div>
+      {name && (
+        <div>
+          <span className="text-muted-foreground text-sm block">Recipient name</span>
+          <span className="font-bold text-lg leading-tight break-words">{name}</span>
+        </div>
+      )}
       <div>
         <span className="text-muted-foreground text-sm block mb-1">Zelle email or phone</span>
         <div className="flex items-stretch gap-2">
@@ -62,7 +64,7 @@ export function ZelleRecipientCard({
         <ol className="text-sm text-muted-foreground list-decimal pl-5 space-y-1">
           <li>Open your own bank's app and choose Send with Zelle.</li>
           <li>Paste the email or phone above{amount ? <>, and enter <span className="font-bold text-foreground">${amount}</span></> : null}.</li>
-          <li>Before you send, check that your bank shows the name <span className="font-bold text-foreground">{name}</span>. If it doesn't match, stop and contact your organizers.</li>
+          {name && <li>Before you send, check that your bank shows the name <span className="font-bold text-foreground">{name}</span>. If it doesn't match, stop and contact your organizers.</li>}
         </ol>
       )}
     </div>

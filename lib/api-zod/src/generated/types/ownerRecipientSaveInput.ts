@@ -7,7 +7,7 @@
  */
 
 /**
- * At least one destination (cashAppTag, paymentHandle, paymentUrl, the Zelle name+contact pair, or paymentInstructions) is required. Generic https links are allowed; any cash.app link must match cashAppTag. Zelle name and contact must be provided together.
+ * At least one destination (cashAppTag, paymentHandle, paymentUrl, the Zelle contact, or paymentInstructions) is required. Generic https links are allowed; any cash.app link must match cashAppTag. The Zelle recipient name is optional, but requires a Zelle contact.
  */
 export interface OwnerRecipientSaveInput {
   /**

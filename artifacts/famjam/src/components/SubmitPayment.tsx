@@ -78,7 +78,7 @@ export function SubmitPayment({
   /** Display hint only; the destination is always re-resolved from the server at handoff. */
   cashAppAvailable: boolean;
   /** Display hint only; re-resolved from the server after a Zelle submission. */
-  zelle?: { name: string; contact: string } | null;
+  zelle?: { name: string | null; contact: string } | null;
   /** Owner-approved special payment instructions (plain text). */
   instructions?: string | null;
   checkPayee: string | null;
@@ -139,7 +139,7 @@ export function SubmitPayment({
   const [handoffUrl, setHandoffUrl] = useState<string | null>(null);
   const [handoffError, setHandoffError] = useState<string | null>(null);
   // Zelle destination re-resolved from the server after the submission is saved.
-  const [freshZelle, setFreshZelle] = useState<{ name: string; contact: string } | null>(null);
+  const [freshZelle, setFreshZelle] = useState<{ name: string | null; contact: string } | null>(null);
 
   const queryClient = useQueryClient();
   const createSubmission = useCreatePaymentSubmission();
@@ -207,8 +207,8 @@ export function SubmitPayment({
         if (method === "zelle") {
           getReunionPaymentRecipient(reunionId)
             .then((r) => {
-              if (r.status !== "approved" || !r.zelleRecipientName || !r.zelleContact) throw new Error("not configured");
-              setFreshZelle({ name: r.zelleRecipientName, contact: r.zelleContact });
+              if (r.status !== "approved" || !r.zelleContact) throw new Error("not configured");
+              setFreshZelle({ name: r.zelleRecipientName ?? null, contact: r.zelleContact });
             })
             .catch(() =>
               setHandoffError("Zelle is not configured for this reunion right now. Do not send money until your organizers share current instructions."),

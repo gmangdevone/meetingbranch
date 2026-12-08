@@ -907,7 +907,7 @@ export const OwnerSavePaymentRecipientBody = zod.object({
   "expectedVersion": zod.number().min(ownerSavePaymentRecipientBodyExpectedVersionMin),
   "confirm": zod.boolean().describe('Must be true: the owner explicitly confirmed the before\/after values.'),
   "note": zod.string().max(ownerSavePaymentRecipientBodyNoteMax).nullish()
-}).describe('At least one destination (cashAppTag, paymentHandle, paymentUrl, the Zelle name+contact pair, or paymentInstructions) is required. Generic https links are allowed; any cash.app link must match cashAppTag. Zelle name and contact must be provided together.')
+}).describe('At least one destination (cashAppTag, paymentHandle, paymentUrl, the Zelle contact, or paymentInstructions) is required. Generic https links are allowed; any cash.app link must match cashAppTag. The Zelle recipient name is optional, but requires a Zelle contact.')
 
 export const OwnerSavePaymentRecipientResponse = zod.object({
   "reunionId": zod.number(),

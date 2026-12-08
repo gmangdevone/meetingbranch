@@ -605,7 +605,7 @@ export function ReunionHub({ params }: { params: { code: string } }) {
                                   )}
                                 </div>
                               )}
-                              {reunion.paymentRecipient.zelleRecipientName && reunion.paymentRecipient.zelleContact && (
+                              {reunion.paymentRecipient.zelleContact && (
                                 <ZelleRecipientCard
                                   name={reunion.paymentRecipient.zelleRecipientName}
                                   contact={reunion.paymentRecipient.zelleContact}
@@ -650,9 +650,8 @@ export function ReunionHub({ params }: { params: { code: string } }) {
                     instructions={approvedInstructions(reunion.paymentRecipient)}
                     zelle={
                       reunion.paymentRecipient?.status === "approved" &&
-                      reunion.paymentRecipient.zelleRecipientName &&
                       reunion.paymentRecipient.zelleContact
-                        ? { name: reunion.paymentRecipient.zelleRecipientName, contact: reunion.paymentRecipient.zelleContact }
+                        ? { name: reunion.paymentRecipient.zelleRecipientName ?? null, contact: reunion.paymentRecipient.zelleContact }
                         : null
                     }
                     checkPayee={reunion.checkPayee ?? null}

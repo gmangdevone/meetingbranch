@@ -122,13 +122,13 @@ export function buildEmailHtml(params: SendConfirmationEmailParams): string {
   const r = reunion.recipient;
   const approved = r.status === "approved" && !!(r.paymentHandle || r.paymentUrl);
   const zelle =
-    r.status === "approved" && r.zelleRecipientName && r.zelleContact
-      ? { name: escapeHtml(r.zelleRecipientName), contact: escapeHtml(r.zelleContact) }
+    r.status === "approved" && r.zelleContact
+      ? { name: r.zelleRecipientName ? escapeHtml(r.zelleRecipientName) : null, contact: escapeHtml(r.zelleContact) }
       : null;
   // Zelle has no payment link: payers send from their own banking app.
   const zelleBlock = zelle
     ? `<p style="margin:16px 0 4px;color:#166534;font-size:14px;font-weight:600;">Or pay with Zelle</p>
-                    <p style="margin:0;color:#4b5563;font-size:13px;">In your own bank's app, send to <strong>${zelle.name}</strong> at <strong>${zelle.contact}</strong>. Check the recipient name before you send.</p>`
+                    <p style="margin:0;color:#4b5563;font-size:13px;">In your own bank's app, send to ${zelle.name ? `<strong>${zelle.name}</strong> at ` : ""}<strong>${zelle.contact}</strong>.${zelle.name ? " Check the recipient name before you send." : ""}</p>`
     : "";
   // Owner-written plain text: escaped first, then line breaks become <br>.
   const notes = r.status === "approved" && r.paymentInstructions?.trim() ? r.paymentInstructions.trim() : null;
@@ -156,7 +156,7 @@ export function buildEmailHtml(params: SendConfirmationEmailParams): string {
     ? null
     : zelle
     ? `<p style="margin:0 0 4px;color:#166534;font-size:14px;font-weight:600;">Pay your reunion fees with Zelle</p>
-                    <p style="margin:0;color:#4b5563;font-size:13px;">Send <strong>$${totalFee.toFixed(2)}</strong> from your own bank's app to <strong>${zelle.name}</strong> at <strong>${zelle.contact}</strong>. Check the recipient name before you send, and include your name and "${escapeHtml(reunion.name)}" in the memo.</p>${notesBlock}`
+                    <p style="margin:0;color:#4b5563;font-size:13px;">Send <strong>$${totalFee.toFixed(2)}</strong> from your own bank's app to ${zelle.name ? `<strong>${zelle.name}</strong> at ` : ""}<strong>${zelle.contact}</strong>.${zelle.name ? " Check the recipient name before you send, and" : ""} Include your name and "${escapeHtml(reunion.name)}" in the memo.</p>${notesBlock}`
     : notesHtml
     ? `<p style="margin:0 0 4px;color:#166534;font-size:14px;font-weight:600;">Payment instructions</p>
                     <p style="margin:0;color:#4b5563;font-size:13px;text-align:left;">${notesHtml}</p>`

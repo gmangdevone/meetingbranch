@@ -168,9 +168,9 @@ function RecipientEditor({ detail, onBack }: { detail: OwnerRecipientDetail; onB
   const instrLen = proposed.paymentInstructions?.length ?? 0;
   const instrInvalid = instrLen > INSTRUCTIONS_MAX || (!!proposed.paymentInstructions && UNSAFE_INSTRUCTIONS.test(proposed.paymentInstructions));
   const zellePreview = proposed.zelleContact ? previewZelleContact(proposed.zelleContact) : null;
-  const zelleHalf = !!proposed.zelleRecipientName !== !!proposed.zelleContact;
+  const zelleHalf = !!proposed.zelleRecipientName && !proposed.zelleContact;
   const zelleInvalid = zelleHalf || (!!proposed.zelleContact && !zellePreview);
-  const hasZelle = !!(proposed.zelleRecipientName && zellePreview);
+  const hasZelle = !!zellePreview;
   const hasAny = !!(proposed.cashAppTag || proposed.paymentHandle || proposed.paymentUrl || hasZelle || proposed.paymentInstructions);
   const cashPreview = proposed.cashAppTag ? previewCashAppUrl(proposed.cashAppTag) : null;
   const effectiveLink = proposed.paymentUrl ?? cashPreview;
@@ -287,7 +287,7 @@ function RecipientEditor({ detail, onBack }: { detail: OwnerRecipientDetail; onB
 
       <section className="rounded-2xl border bg-card p-4 space-y-4">
         <h3 className="text-xs font-extrabold uppercase tracking-widest text-muted-foreground">Approved destination</h3>
-        <p className="text-sm text-muted-foreground">Fill any combination. Cash App needs a $Cashtag. Zelle needs the account holder's name and the email or US phone registered with Zelle. Use the label and link for another destination such as a fundraising page.</p>
+        <p className="text-sm text-muted-foreground">Fill any combination. Cash App needs a $Cashtag. Zelle needs the email or US phone registered with Zelle; the account holder's name is optional. Use the label and link for another destination such as a fundraising page.</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="own-tag">Cash App $Cashtag</Label>
@@ -306,7 +306,7 @@ function RecipientEditor({ detail, onBack }: { detail: OwnerRecipientDetail; onB
             <legend className="px-1.5 text-xs font-extrabold uppercase tracking-widest" style={{ color: "var(--fj-brand)" }}>Zelle</legend>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="own-zelle-name">Recipient name</Label>
+                <Label htmlFor="own-zelle-name">Recipient name (optional)</Label>
                 <Input id="own-zelle-name" value={zName} onChange={(e) => setZName(e.target.value)} placeholder="Rhonda Goudy" maxLength={80} autoComplete="off" className="rounded-xl text-base" />
               </div>
               <div className="space-y-1.5">
@@ -315,11 +315,11 @@ function RecipientEditor({ detail, onBack }: { detail: OwnerRecipientDetail; onB
               </div>
             </div>
             {zelleHalf ? (
-              <p className="text-xs text-destructive">Enter both the recipient name and the Zelle email or phone, or clear both.</p>
+              <p className="text-xs text-destructive">Add the Zelle email or phone, or clear the recipient name.</p>
             ) : proposed.zelleContact && !zellePreview ? (
               <p className="text-xs text-destructive">Use an email address or a 10-digit US phone number.</p>
             ) : (
-              <p className="text-xs text-muted-foreground">Payers see the name and contact and send from their own bank's app. There is no Zelle link. The name should match what their bank shows before they send.</p>
+              <p className="text-xs text-muted-foreground">Payers see the email or phone (and the name, if given) and send from their own bank's app. There is no Zelle link. If you add a name, it should match what their bank shows.</p>
             )}
           </fieldset>
           <fieldset className="sm:col-span-2 rounded-2xl border-2 border-dashed border-amber-300/80 bg-amber-50/40 dark:bg-amber-900/10 p-3 space-y-2">
@@ -364,7 +364,7 @@ function RecipientEditor({ detail, onBack }: { detail: OwnerRecipientDetail; onB
             )}
             {hasZelle && (
               <p className="break-all">
-                Zelle to <span className="font-bold">{proposed.zelleRecipientName}</span> · <span className="font-mono text-xs">{zellePreview}</span>
+                Zelle to {proposed.zelleRecipientName && <><span className="font-bold">{proposed.zelleRecipientName}</span> · </>}<span className="font-mono text-xs">{zellePreview}</span>
               </p>
             )}
             {proposed.paymentInstructions && (

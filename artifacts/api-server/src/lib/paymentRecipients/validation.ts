@@ -218,8 +218,8 @@ export function validateRecipientInput(input: {
   let zelleContact: string | null = null;
   const hasName = !blank(input.zelleRecipientName);
   const hasContact = !blank(input.zelleContact);
-  if (hasName !== hasContact) {
-    return { ok: false, error: "Zelle needs both the recipient name and the email or US phone registered with Zelle." };
+  if (hasName && !hasContact) {
+    return { ok: false, error: "Add the email or US phone registered with Zelle, or clear the Zelle recipient name." };
   }
   if (hasName) {
     if (typeof input.zelleRecipientName !== "string") return { ok: false, error: "Zelle recipient name must be text." };
@@ -229,6 +229,8 @@ export function validateRecipientInput(input: {
     if (/https?:\/\/|@|www\./i.test(n)) return { ok: false, error: "Zelle recipient name should be the account holder's name, not a link or email." };
     if (!/[A-Za-z]/.test(n)) return { ok: false, error: "Zelle recipient name must include letters." };
     zelleName = n;
+  }
+  if (hasContact) {
     zelleContact = normalizeZelleContact(input.zelleContact);
     if (!zelleContact) {
       return { ok: false, error: "Enter a valid Zelle email address or 10-digit US phone number." };
@@ -303,9 +305,9 @@ export function cashAppAvailable(r: PublicRecipient): boolean {
   return r.status === "approved" && !!r.cashAppTag && !!r.cashAppUrl;
 }
 
-/** True when payers may use Zelle: approved AND a valid name+contact pair is on file. */
+/** True when payers may use Zelle: approved AND a Zelle contact is on file (name optional). */
 export function zelleAvailable(r: PublicRecipient): boolean {
-  return r.status === "approved" && !!r.zelleRecipientName && !!r.zelleContact;
+  return r.status === "approved" && !!r.zelleContact;
 }
 
 /** Body keys that would set a receiving destination through a non-owner API. */

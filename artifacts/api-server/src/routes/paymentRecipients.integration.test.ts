@@ -273,10 +273,10 @@ describe.skipIf(!hasDb)("owner-controlled payment recipients (real DB)", () => {
       const r = await as(user).put(url).send(save({ zelleRecipientName: "Attacker", zelleContact: "attacker@example.org" }));
       expect(r.status).toBe(403);
     }
-    // Invalid pairs and contacts are rejected without writing history.
+    // A name without a contact, and invalid contacts, are rejected without writing history.
     for (const bad of [
       { zelleRecipientName: "Rhonda Goudy" },
-      { zelleContact: "rhonda@example.org" },
+      { zelleContact: "rhonda@" },
       { zelleRecipientName: "Rhonda Goudy", zelleContact: "555-0147" },
       { zelleRecipientName: "Rhonda Goudy", zelleContact: "rhonda@" },
       { zelleRecipientName: "https://evil.example", zelleContact: "rhonda@example.org" },

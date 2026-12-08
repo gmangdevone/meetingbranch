@@ -18,7 +18,7 @@ export function PaymentInstructions({ recipient, checkPayee }: {
             <p>Send to <span className="font-mono font-bold break-all">${recipient.cashAppTag}</span>.</p>
             {recipient.cashAppUrl && <a href={recipient.cashAppUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline">Open Cash App</a>}
           </div>}
-          {recipient.zelleRecipientName && recipient.zelleContact && (
+          {recipient.zelleContact && (
             <ZelleRecipientCard name={recipient.zelleRecipientName} contact={recipient.zelleContact} />
           )}
           {recipient.paymentHandle && <p className="break-words">Payment recipient: <strong>{recipient.paymentHandle}</strong></p>}

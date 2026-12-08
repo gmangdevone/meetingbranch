@@ -831,10 +831,10 @@ export function ReunionRegister({ params }: { params: { code: string; editId?: s
                         {reunion.paymentRecipient.paymentHandle && (
                           <>Pay via <span className="font-mono bg-background px-1 rounded">{reunion.paymentRecipient.paymentHandle}</span> after submitting.</>
                         )}
-                        {reunion.paymentRecipient.zelleRecipientName && reunion.paymentRecipient.zelleContact && (
+                        {reunion.paymentRecipient.zelleContact && (
                           <span className="block mt-1">
                             {reunion.paymentRecipient.paymentHandle ? "Or send" : "Send"} with Zelle from your own bank's app to{" "}
-                            <span className="font-bold">{reunion.paymentRecipient.zelleRecipientName}</span> at{" "}
+                            {reunion.paymentRecipient.zelleRecipientName && <><span className="font-bold">{reunion.paymentRecipient.zelleRecipientName}</span> at{" "}</>}
                             <span className="font-mono bg-background px-1 rounded">{reunion.paymentRecipient.zelleContact}</span>.
                           </span>
                         )}
