@@ -27,6 +27,22 @@ export function centsLabel(cents: number): string {
   return `${sign}$${(abs / 100).toFixed(abs % 100 === 0 ? 0 : 2)}`;
 }
 
+export function addOnPriceRange(fee: ReunionFee): string {
+  if (fee.retired) return "Unavailable";
+  let low = basePriceCents(fee);
+  let high = low;
+  // A purchase requires one active choice from each option group.
+  for (const group of fee.optionGroups ?? []) {
+    const prices = group.values.filter(v => v.active).map(v => v.adjustmentCents);
+    if (!prices.length) return "Unavailable";
+    low += Math.min(...prices);
+    high += Math.max(...prices);
+  }
+  low = Math.max(0, low);
+  high = Math.max(0, high);
+  return low === high ? centsLabel(low) : `${centsLabel(low)} - ${centsLabel(high)}`;
+}
+
 export function adjustmentLabel(cents: number): string {
   if (cents === 0) return "";
   return `${cents > 0 ? "+" : "-"}${centsLabel(Math.abs(cents))}`;

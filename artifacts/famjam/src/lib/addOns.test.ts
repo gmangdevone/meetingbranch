@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ReunionFee } from "@workspace/api-client-react";
-import { addOnProblems, aggregatePurchases, buildPurchases, isRepriced, seedPicks } from "./addOns";
+import { addOnPriceRange, addOnProblems, aggregatePurchases, buildPurchases, isRepriced, seedPicks } from "./addOns";
 import { computeFeeAmount, computeTotal, isDinnerFee, isShirtFee } from "./fees";
 
 const base = { ageTiers: [], isDinner: false, isShirt: false, shirtClassification: "explicit", dinnerClassification: "explicit", reunionId: 1, sortOrder: 0 };
@@ -19,6 +19,12 @@ const mug = { ...base, id: 12, label: "Mug", chargeType: "flat", amount: 6, base
 const fees = [reg, tee, jacket, mug];
 
 describe("add-on pricing", () => {
+  it("shows the banner range for available sizes and combined options", () => {
+    expect(addOnPriceRange({ ...tee, basePriceCents: 900 })).toBe("$9 - $12");
+    expect(addOnPriceRange(jacket)).toBe("$55 - $57.50");
+    expect(addOnPriceRange(mug)).toBe("$6.50");
+  });
+
   it("charges exactly $10 for S/M/L and $13 for XL/2XL/3XL", () => {
     for (const s of ["S", "M", "L"]) expect(buildPurchases(fees, { 9: { size: s } })[0].unitPriceCents).toBe(1000);
     for (const s of ["XL", "2XL", "3XL"]) expect(buildPurchases(fees, { 9: { size: s } })[0].unitPriceCents).toBe(1300);

@@ -14,6 +14,7 @@ import { useListBranchFeeOptions, getListBranchFeeOptionsQueryKey, useListMyBran
 import { BranchFeeCard } from "../components/payments/BranchFeeCard";
 import { useUser } from "@clerk/react";
 import { describeFee, describeTierRange, computeTotal, feeApplies } from "../lib/fees";
+import { addOnPriceRange } from "../lib/addOns";
 import { AttendeeFeeBreakdown } from "../components/AttendeeFeeBreakdown";
 import { saveLastReunionCode, clearLastReunionCode, getLastReunionCode } from "../lib/lastReunion";
 import { eventCodePath } from "../lib/eventCode";
@@ -332,7 +333,7 @@ export function ReunionHub({ params }: { params: { code: string } }) {
             {showHeroFees && hasBannerFees && (
               <div className="mt-4 flex max-w-xl flex-col gap-2 animate-in fade-in slide-in-from-top-1 duration-200">
                 {reunion.fees.map((fee) => {
-                  const tiers = fee.chargeType === "per_person" ? (fee.ageTiers ?? []) : [];
+                  const tiers = !fee.isAddOn && fee.chargeType === "per_person" ? (fee.ageTiers ?? []) : [];
                   return (
                     <div key={fee.id} className="grid grid-cols-2 items-baseline gap-x-4">
                       <span className="font-semibold">
@@ -342,7 +343,7 @@ export function ReunionHub({ params }: { params: { code: string } }) {
                         )}
                       </span>
                       <span className="text-white/85 text-left">
-                        ${fee.amount} {fee.chargeType === "flat" ? "flat" : "per person"}
+                        {fee.isAddOn ? addOnPriceRange(fee) : `$${fee.amount} ${fee.chargeType === "flat" ? "flat" : "per person"}`}
                         {tiers.map((tier, i) => (
                           <span key={i} className="block">
                             {describeTierRange(tier)}: {tier.amount === 0 ? "free" : `$${tier.amount}`}
