@@ -56,13 +56,13 @@ export function OrganizerBranchFees({ params }: { params: { reunionId: string } 
     <OrganizerLayout reunionId={reunionId}>
       {summary && !allowed ? (
         <div className="bg-card border rounded-3xl p-10 text-center">
-          <h1 className="font-serif text-2xl font-bold">Branch fees</h1>
+          <h1 className="font-serif text-2xl font-bold">Sibling fee</h1>
           <p className="text-muted-foreground mt-2">You need the Power User or Registration role to see branch fees.</p>
         </div>
       ) : (
         <div className="space-y-6">
           <div>
-            <h1 className="font-serif text-3xl font-bold">Branch Fees</h1>
+            <h1 className="font-serif text-3xl font-bold">Sibling fee</h1>
             <p className="text-muted-foreground mt-1 max-w-2xl">
               Each branch can have one special fee, paid once and in full by the one member who chooses it. It never adds
               attendees and never touches registration dues or the sponsorship fund.

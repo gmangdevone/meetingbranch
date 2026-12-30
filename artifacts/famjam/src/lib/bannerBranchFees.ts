@@ -10,7 +10,7 @@ export function bannerBranchFees(options: BranchFeeOption[], branchCount: number
   }
   return Array.from(groups, ([amountCents, group]) => ({
     amountCents,
-    label: group.every(o => o.label === group[0].label) ? group[0].label : 'Branch fee',
+    label: 'Sibling fee',
     branches: groups.size === 1 && group.length === branchCount ? '' : group.map(o => o.branchName).join(', '),
   }));
 }

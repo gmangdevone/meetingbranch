@@ -81,7 +81,7 @@ export function OrganizerLayout({
     { href: `${baseUrl}/announcements`, label: "Announcements", icon: Bell, role: "announcements" },
     { href: `${baseUrl}/schedule`, label: "Schedule", icon: CalendarDays, role: "schedule" },
     { href: `${baseUrl}/branches`, label: "Branches", icon: List, role: "branches" },
-    { href: `${baseUrl}/branch-fees`, label: "Branch Fees", icon: Coins, role: "power_user" },
+    { href: `${baseUrl}/branch-fees`, label: "Sibling fee", icon: Coins, role: "power_user" },
     { href: `${baseUrl}/polls`, label: "Polls", icon: Vote },
     { href: `${baseUrl}/activities`, label: "Activities", icon: ClipboardList },
     { href: `${baseUrl}/sponsorship`, label: "Sponsorship", icon: Heart, role: "power_user" },
