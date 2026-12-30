@@ -103,7 +103,7 @@ export function ReunionHub({ params }: { params: { code: string } }) {
     query: { enabled: !!isSignedIn && !!reunion, queryKey: getListBranchFeeOptionsQueryKey(reunion?.id ?? 0) },
   });
   const branchRates = bannerBranchFees(branchOptions?.options ?? [], reunion?.branches.length ?? 0);
-  const hasBannerFees = !!reunion?.fees.length || branchRates.length > 0;
+  const hasListedFees = !!reunion?.fees.length || branchRates.length > 0;
 
   const checklist = useChecklistController(reunion?.id);
   const graduateQ = useGetGraduatePage(reunion?.id ?? 0, {
@@ -318,7 +318,7 @@ export function ReunionHub({ params }: { params: { code: string } }) {
                   ? getRegistrationMomentumLabel(reunionSummary.totalRegistrations)
                   : "Registrations and counting"}
               </div>
-              {hasBannerFees && (
+              {hasListedFees && (
               <button
                 type="button"
                 onClick={() => setShowHeroFees((v) => !v)}
@@ -330,7 +330,7 @@ export function ReunionHub({ params }: { params: { code: string } }) {
               </button>
               )}
             </div>
-            {showHeroFees && hasBannerFees && (
+            {showHeroFees && hasListedFees && (
               <div className="mt-4 flex max-w-xl flex-col gap-2 animate-in fade-in slide-in-from-top-1 duration-200">
                 {reunion.fees.map((fee) => {
                   const tiers = !fee.isAddOn && fee.chargeType === "per_person" ? (fee.ageTiers ?? []) : [];
@@ -422,7 +422,7 @@ export function ReunionHub({ params }: { params: { code: string } }) {
               <div id="payments-content" className="flex flex-col gap-6 mt-6 animate-in fade-in slide-in-from-top-2 duration-300">
                 <div className="bg-muted/50 border rounded-3xl p-6">
                   <h3 className="font-bold text-sm uppercase tracking-widest text-muted-foreground mb-6">Payment Info</h3>
-                  {reunion.fees.length === 0 && myPendingChipIns.length === 0 && myElections.length === 0 ? (
+                  {!hasListedFees && myPendingChipIns.length === 0 && myElections.length === 0 ? (
                     <p className="text-foreground font-medium">This reunion is free to attend!</p>
                   ) : (
                     <div className="flex flex-col gap-4">
@@ -532,7 +532,7 @@ export function ReunionHub({ params }: { params: { code: string } }) {
                         <div className="flex flex-col gap-2 pb-4 border-b">
                           {myBalance.branchFeeCents > 0 && (
                             <div className="flex justify-between items-baseline gap-3">
-                              <span className="font-medium text-muted-foreground">Branch fee still due</span>
+                              <span className="font-medium text-muted-foreground">Sibling fee still due</span>
                               <span className="font-bold tabular-nums">{money(myBalance.branchFeeCents)}</span>
                             </div>
                           )}
@@ -562,7 +562,7 @@ export function ReunionHub({ params }: { params: { code: string } }) {
                           </div>
                         </div>
                       )}
-                      {reunion.fees.length > 0 && (
+                      {hasListedFees && (
                         <div className="pb-4 border-b">
                           {myRegistration && (
                             <button
@@ -585,8 +585,16 @@ export function ReunionHub({ params }: { params: { code: string } }) {
                                       <span className="ml-1 text-xs text-muted-foreground/70">(optional)</span>
                                     )}
                                     <span className="block text-xs text-muted-foreground/70">
-                                      {describeFee(fee)}
+                                      {fee.isAddOn ? addOnPriceRange(fee) : describeFee(fee)}
                                     </span>
+                                  </span>
+                                </div>
+                              ))}
+                              {branchRates.map(rate => (
+                                <div key={`branch-${rate.amountCents}`} className="text-muted-foreground break-words">
+                                  {rate.label}
+                                  <span className="block text-xs text-muted-foreground/70">
+                                    {money(rate.amountCents)} per branch{rate.branches && ` · ${rate.branches}`}
                                   </span>
                                 </div>
                               ))}
