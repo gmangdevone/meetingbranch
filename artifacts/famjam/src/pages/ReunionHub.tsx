@@ -9,7 +9,8 @@ import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useListMyBranchFeeElections, getListMyBranchFeeElectionsQueryKey } from "@workspace/api-client-react";
+import { bannerBranchFees } from "../lib/bannerBranchFees";
+import { useListBranchFeeOptions, getListBranchFeeOptionsQueryKey, useListMyBranchFeeElections, getListMyBranchFeeElectionsQueryKey } from "@workspace/api-client-react";
 import { BranchFeeCard } from "../components/payments/BranchFeeCard";
 import { useUser } from "@clerk/react";
 import { describeFee, describeTierRange, computeTotal, feeApplies } from "../lib/fees";
@@ -96,6 +97,12 @@ export function ReunionHub({ params }: { params: { code: string } }) {
       retry: false
     , queryKey: getGetReunionByCodeQueryKey(code) }
   });
+
+  const { data: branchOptions } = useListBranchFeeOptions(reunion?.id ?? 0, {
+    query: { enabled: !!isSignedIn && !!reunion, queryKey: getListBranchFeeOptionsQueryKey(reunion?.id ?? 0) },
+  });
+  const branchRates = bannerBranchFees(branchOptions?.options ?? [], reunion?.branches.length ?? 0);
+  const hasBannerFees = !!reunion?.fees.length || branchRates.length > 0;
 
   const checklist = useChecklistController(reunion?.id);
   const graduateQ = useGetGraduatePage(reunion?.id ?? 0, {
@@ -310,7 +317,7 @@ export function ReunionHub({ params }: { params: { code: string } }) {
                   ? getRegistrationMomentumLabel(reunionSummary.totalRegistrations)
                   : "Registrations and counting"}
               </div>
-              {reunion.fees.length > 0 && (
+              {hasBannerFees && (
               <button
                 type="button"
                 onClick={() => setShowHeroFees((v) => !v)}
@@ -322,7 +329,7 @@ export function ReunionHub({ params }: { params: { code: string } }) {
               </button>
               )}
             </div>
-            {showHeroFees && reunion.fees.length > 0 && (
+            {showHeroFees && hasBannerFees && (
               <div className="mt-4 flex max-w-xl flex-col gap-2 animate-in fade-in slide-in-from-top-1 duration-200">
                 {reunion.fees.map((fee) => {
                   const tiers = fee.chargeType === "per_person" ? (fee.ageTiers ?? []) : [];
@@ -345,6 +352,15 @@ export function ReunionHub({ params }: { params: { code: string } }) {
                     </div>
                   );
                 })}
+                {branchRates.map(rate => (
+                  <div key={`branch-${rate.amountCents}`} className="grid grid-cols-2 items-baseline gap-x-4">
+                    <span className="font-semibold break-words">
+                      {rate.label}
+                      {rate.branches && <span className="block text-sm font-normal text-white/85">{rate.branches}</span>}
+                    </span>
+                    <span className="text-white/85">{money(rate.amountCents)} per branch</span>
+                  </div>
+                ))}
               </div>
             )}
           </div>
