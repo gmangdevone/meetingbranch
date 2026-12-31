@@ -84,6 +84,26 @@ describe.skipIf(!hasDb)("partial payment ledger (real DB)", () => {
     await db.delete(usersTable).where(inArray(usersTable.id, [ORG, NOROLE, MEMBER, OTHER]));
   });
 
+  it("stores private registration notes without changing payment history or balance", async () => {
+    const id = await newReg();
+    const url = `/api/registrations/${id}/payment-notes`;
+    const before = await ledger(id);
+    for (const user of [MEMBER, NOROLE]) {
+      expect((await as(user).post(url).send({ text: "Not allowed" })).status).toBe(403);
+    }
+    expect((await as(ORG).post(url).send({ text: "   " })).status).toBe(400);
+    const saved = await as(ORG).post(url).send({ text: "  Follow up Friday  " });
+    expect(saved.status).toBe(201);
+    expect(saved.body).toMatchObject({ author: "Ledger Tester", text: "Follow up Friday" });
+    const after = await ledger(id);
+    expect(after.paymentNotes).toEqual([saved.body]);
+    expect(after.ledger).toEqual(before.ledger);
+    expect(after.entries).toEqual(before.entries);
+    expect(after.pendingSubmissions).toEqual(before.pendingSubmissions);
+    expect((await ledger(id, MEMBER)).paymentNotes).toBeUndefined();
+    expect((await ledger(await newReg())).paymentNotes).toEqual([]);
+  });
+
   it("installments: $80 paid $30 leaves $50; another $50 settles it; excess is refused", async () => {
     const id = await newReg();
     expect((await ledger(id)).ledger).toMatchObject({ chargeCents: 8000, balanceCents: 8000, status: "unpaid" });

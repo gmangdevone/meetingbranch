@@ -1,3 +1,4 @@
+import { PaymentNotes } from "./PaymentNotes";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
@@ -131,6 +132,7 @@ export function LedgerHistory({
   return (
     <div className="space-y-5">
       <BalanceSummary ledger={data.ledger} />
+      {canManage && <PaymentNotes key={registrationId} registrationId={registrationId} notes={data.paymentNotes ?? []} />}
       <div>
         <h4 className="font-bold text-xs uppercase tracking-widest text-muted-foreground mb-2">Payment history</h4>
         {data.entries.length === 0 ? (

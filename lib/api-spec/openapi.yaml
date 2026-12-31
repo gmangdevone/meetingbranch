@@ -1366,6 +1366,30 @@ paths:
         "404":
           description: Not found
 
+  /registrations/{id}/payment-notes:
+    post:
+      operationId: addRegistrationPaymentNote
+      tags: [registrations]
+      summary: Add a private registration manager note without recording money
+      security:
+        - clerkAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1, maximum: 2147483647 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegistrationPaymentNoteInput" }
+      responses:
+        "201":
+          description: Note saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RegistrationPaymentNote" }
+        "400": { description: Invalid note or registration ID }
+        "401": { description: Sign in required }
+        "403": { description: Forbidden }
+        "404": { description: Not found }
   /registrations/{id}/ledger:
     get:
       operationId: getRegistrationLedger
@@ -5732,12 +5756,26 @@ components:
         createdAt: { type: string, format: date-time }
         reference: { type: string, nullable: true }
         registrationIds: { type: array, items: { type: integer } }
+    RegistrationPaymentNoteInput:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 1000 }
+    RegistrationPaymentNote:
+      type: object
+      required: [id, text, author, createdAt]
+      properties:
+        id: { type: integer }
+        text: { type: string }
+        author: { type: string }
+        createdAt: { type: string, format: date-time }
     RegistrationLedgerResponse:
       type: object
       required: [ledger, entries, pendingSubmissions, canManage]
       properties:
         ledger: { $ref: "#/components/schemas/RegistrationLedger" }
         entries: { type: array, items: { $ref: "#/components/schemas/LedgerEntry" } }
+        paymentNotes: { type: array, items: { $ref: "#/components/schemas/RegistrationPaymentNote" } }
         pendingSubmissions: { type: array, items: { $ref: "#/components/schemas/PendingReportedPayment" } }
         canManage: { type: boolean }
     ReceiptAllocationInput:

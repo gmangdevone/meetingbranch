@@ -2387,9 +2387,25 @@ export interface PendingReportedPayment {
   registrationIds: number[];
 }
 
+export interface RegistrationPaymentNoteInput {
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  text: string;
+}
+
+export interface RegistrationPaymentNote {
+  id: number;
+  text: string;
+  author: string;
+  createdAt: string;
+}
+
 export interface RegistrationLedgerResponse {
   ledger: RegistrationLedger;
   entries: LedgerEntry[];
+  paymentNotes?: RegistrationPaymentNote[];
   pendingSubmissions: PendingReportedPayment[];
   canManage: boolean;
 }

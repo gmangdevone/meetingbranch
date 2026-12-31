@@ -2863,6 +2863,33 @@ export const UpdateRegistrationPaymentResponse = zod.object({
 
 
 /**
+ * @summary Add a private registration manager note without recording money
+ */
+export const addRegistrationPaymentNotePathIdMax = 2147483647;
+
+
+
+export const AddRegistrationPaymentNoteParams = zod.object({
+  "id": zod.coerce.number().min(1).max(addRegistrationPaymentNotePathIdMax)
+})
+
+export const addRegistrationPaymentNoteBodyTextMax = 1000;
+
+
+
+export const AddRegistrationPaymentNoteBody = zod.object({
+  "text": zod.string().min(1).max(addRegistrationPaymentNoteBodyTextMax)
+})
+
+export const AddRegistrationPaymentNoteResponse = zod.object({
+  "id": zod.number(),
+  "text": zod.string(),
+  "author": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
  * @summary Balance and confirmed payment history (registrant or registration manager)
  */
 export const GetRegistrationLedgerParams = zod.object({
@@ -2910,6 +2937,12 @@ export const GetRegistrationLedgerResponse = zod.object({
   "byName": zod.string().nullish()
 }).nullish()
 })),
+  "paymentNotes": zod.array(zod.object({
+  "id": zod.number(),
+  "text": zod.string(),
+  "author": zod.string(),
+  "createdAt": zod.coerce.date()
+})).optional(),
   "pendingSubmissions": zod.array(zod.object({
   "id": zod.number(),
   "method": zod.string(),

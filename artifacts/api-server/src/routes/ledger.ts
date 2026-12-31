@@ -1,6 +1,7 @@
 import { Router, type IRouter, type Request, type Response } from "express";
-import { sql } from "drizzle-orm";
-import { db } from "@workspace/db";
+import { desc, eq, sql } from "drizzle-orm";
+import { db, registrationPaymentNotesTable as notes, registrationsTable } from "@workspace/db";
+import { AddRegistrationPaymentNoteBody, AddRegistrationPaymentNoteParams, AddRegistrationPaymentNoteResponse } from "@workspace/api-zod";
 import { requireAuth } from "../middlewares/requireAuth";
 import { attachAuth } from "../middlewares/requireAdmin";
 import { requireReunionManager, requireReunionPermission } from "../middlewares/requireReunionManager";
@@ -113,6 +114,39 @@ async function pendingSubmissionsFor(registrationId: number) {
     ORDER BY s.created_at DESC`);
 }
 
+async function paymentNotesFor(registrationId: number) {
+  const items = await db.select().from(notes).where(eq(notes.registrationId, registrationId)).orderBy(desc(notes.id));
+  const authors = await nameMap(items.map(item => item.authorId));
+  return items.map(({ id, text, createdAt, authorId }) => ({
+    id, text, createdAt, author: authors.get(authorId) ?? "Organizer",
+  }));
+}
+
+router.post("/registrations/:id/payment-notes", requireAuth, async (req, res): Promise<void> => {
+  const params = AddRegistrationPaymentNoteParams.safeParse(req.params);
+  const body = AddRegistrationPaymentNoteBody.safeParse(req.body);
+  const text = body.success && cleanText(body.data.text, 1000);
+  if (!params.success || !Number.isInteger(params.data.id) || !text) {
+    res.status(400).json({ error: "Select a registration and enter a note of 1–1,000 characters." });
+    return;
+  }
+  const registrationId = params.data.id;
+  const authorId = (req as unknown as { userId: string }).userId;
+  const [reg] = await db.select({ reunionId: registrationsTable.reunionId }).from(registrationsTable)
+    .where(eq(registrationsTable.id, registrationId));
+  if (!reg) {
+    res.status(404).json({ error: "Registration not found" });
+    return;
+  }
+  if (!(await canManageRegistrations(authorId, reg.reunionId))) {
+    res.status(403).json({ error: "Forbidden" });
+    return;
+  }
+  const author = (await nameMap([authorId])).get(authorId) ?? "Organizer";
+  const [note] = await db.insert(notes).values({ registrationId, authorId, text }).returning();
+  res.status(201).json(AddRegistrationPaymentNoteResponse.parse({ ...note, author }));
+});
+
 // GET /registrations/:id/ledger — registrant or registration manager.
 router.get("/registrations/:id/ledger", requireAuth, async (req, res): Promise<void> => {
   const id = Number(req.params.id);
@@ -132,10 +166,14 @@ router.get("/registrations/:id/ledger", requireAuth, async (req, res): Promise<v
     return;
   }
   const ledger = (await loadLedgers(db, [id])).get(id)!;
-  const [entries, pending] = await Promise.all([ledgerEntries([id], isManager), pendingSubmissionsFor(id)]);
+  const [entries, pending, paymentNotes] = await Promise.all([
+    ledgerEntries([id], isManager), pendingSubmissionsFor(id), isManager ? paymentNotesFor(id) : undefined,
+  ]);
+  res.set("Cache-Control", "private, no-store");
   res.json({
     ledger: ledgerJson(ledger),
     entries,
+    paymentNotes,
     pendingSubmissions: pending.map((p) => ({
       id: p.id, method: p.method, amountCents: Number(p.amount_cents), createdAt: p.created_at,
       reference: isManager ? p.reference : null, registrationIds: p.registration_ids,

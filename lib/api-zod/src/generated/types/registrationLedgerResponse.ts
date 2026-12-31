@@ -8,10 +8,12 @@
 import type { LedgerEntry } from './ledgerEntry';
 import type { PendingReportedPayment } from './pendingReportedPayment';
 import type { RegistrationLedger } from './registrationLedger';
+import type { RegistrationPaymentNote } from './registrationPaymentNote';
 
 export interface RegistrationLedgerResponse {
   ledger: RegistrationLedger;
   entries: LedgerEntry[];
+  paymentNotes?: RegistrationPaymentNote[];
   pendingSubmissions: PendingReportedPayment[];
   canManage: boolean;
 }

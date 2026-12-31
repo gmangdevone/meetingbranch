@@ -17,3 +17,4 @@ export * from "./paymentRecipients";
 export * from "./branchFeeElections";
 export * from "./ledger";
 export * from "./registrationItemRequests";
+export * from "./registrationPaymentNotes";

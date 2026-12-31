@@ -104,6 +104,8 @@ import type {
   RegistrationItemsInput,
   RegistrationItemsQuote,
   RegistrationLedgerResponse,
+  RegistrationPaymentNote,
+  RegistrationPaymentNoteInput,
   RegistrationSummary,
   RegistrationView,
   RegistrationViewInput,
@@ -4527,6 +4529,78 @@ export const useUpdateRegistrationPayment = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getUpdateRegistrationPaymentMutationOptions(options));
+    }
+
+export const getAddRegistrationPaymentNoteUrl = (id: number,) => {
+
+
+
+
+  return `/api/registrations/${id}/payment-notes`
+}
+
+/**
+ * @summary Add a private registration manager note without recording money
+ */
+export const addRegistrationPaymentNote = async (id: number,
+    registrationPaymentNoteInput: RegistrationPaymentNoteInput, options?: RequestInit): Promise<RegistrationPaymentNote> => {
+
+  return customFetch<RegistrationPaymentNote>(getAddRegistrationPaymentNoteUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(registrationPaymentNoteInput)
+  }
+);}
+
+
+
+
+
+export const getAddRegistrationPaymentNoteMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addRegistrationPaymentNote>>, TError,{id: number;data: BodyType<RegistrationPaymentNoteInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addRegistrationPaymentNote>>, TError,{id: number;data: BodyType<RegistrationPaymentNoteInput>}, TContext> => {
+
+const mutationKey = ['addRegistrationPaymentNote'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addRegistrationPaymentNote>>, {id: number;data: BodyType<RegistrationPaymentNoteInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  addRegistrationPaymentNote(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddRegistrationPaymentNoteMutationResult = NonNullable<Awaited<ReturnType<typeof addRegistrationPaymentNote>>>
+    export type AddRegistrationPaymentNoteMutationBody = BodyType<RegistrationPaymentNoteInput>
+    export type AddRegistrationPaymentNoteMutationError = ErrorType<void>
+
+    /**
+ * @summary Add a private registration manager note without recording money
+ */
+export const useAddRegistrationPaymentNote = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addRegistrationPaymentNote>>, TError,{id: number;data: BodyType<RegistrationPaymentNoteInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof addRegistrationPaymentNote>>,
+        TError,
+        {id: number;data: BodyType<RegistrationPaymentNoteInput>},
+        TContext
+      > => {
+      return useMutation(getAddRegistrationPaymentNoteMutationOptions(options));
     }
 
 export const getGetRegistrationLedgerUrl = (id: number,) => {

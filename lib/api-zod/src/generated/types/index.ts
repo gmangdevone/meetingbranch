@@ -158,6 +158,8 @@ export * from './registrationItemsLine';
 export * from './registrationItemsQuote';
 export * from './registrationLedger';
 export * from './registrationLedgerResponse';
+export * from './registrationPaymentNote';
+export * from './registrationPaymentNoteInput';
 export * from './registrationStatus';
 export * from './registrationSummary';
 export * from './registrationView';
